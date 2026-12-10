@@ -1,7 +1,30 @@
-import { Locker } from '../models/index.js';
+import { Op } from 'sequelize';
+import { Locker, Reservation } from '../models/index.js';
 
-export async function getAllLockers() {
-    return await Locker.findAll();
+export async function getAllLockers(filters = {}) {
+    const where = {};
+    if (filters.station) {
+        where.station = { [Op.like]: `%${filters.station}%` };
+    }
+    if (filters.size) {
+        where.size = filters.size;
+    }
+
+    const lockers = await Locker.findAll({
+        where,
+        include: [{ model: Reservation, attributes: ['id'] }]
+    });
+
+    return lockers.map((locker) => {
+        const plain = locker.toJSON();
+        const activeReservations = plain.Reservations ? plain.Reservations.length : 0;
+        delete plain.Reservations;
+        return {
+            ...plain,
+            activeReservations,
+            isAvailable: activeReservations < plain.maxReservationsAtOnce
+        };
+    });
 }
 
 export async function getLockerById(id) {
