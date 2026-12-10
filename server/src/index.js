@@ -5,6 +5,7 @@ import { swaggerSpec } from './swagger-config.js';
 import userRouter from './routes/user-router.js';
 import lockerRouter from './routes/locker-router.js';
 import reservationRouter from './routes/reservation-router.js';
+import { addClient } from './utils/sse.js';
 import { initDatabase } from './models/index.js';
 
 const app = express();
@@ -16,6 +17,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/api/users', userRouter);
 app.use('/api/lockers', lockerRouter);
 app.use('/api/reservations', reservationRouter);
+app.get('/api/events', addClient);
 
 app.use((req, res) => {
     res.status(404).json({ message: 'Endpoint not found.' });
